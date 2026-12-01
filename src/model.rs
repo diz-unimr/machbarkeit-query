@@ -30,16 +30,16 @@ pub(crate) struct FeasibilityRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) result_body: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) result_duration: Option<u32>,
+    pub(crate) result_duration: Option<u64>,
 }
 
 impl FeasibilityRequest {
     pub(crate) fn result(
-        mut self,
+        &mut self,
         status: QueryState,
         result_code: u16,
         result_body: String,
-    ) -> Self {
+    ) -> &mut Self {
         self.status = status;
         self.result_code = Some(result_code);
         self.result_body = Some(result_body);

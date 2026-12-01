@@ -6,6 +6,7 @@ use crate::client::flare::FlareClient;
 use crate::config::Auth;
 use crate::model::FeasibilityRequest;
 use futures_util::FutureExt;
+use std::time::Instant;
 
 #[allow(clippy::large_enum_variant)]
 pub(crate) enum TargetClient {
@@ -14,14 +15,17 @@ pub(crate) enum TargetClient {
 }
 
 impl TargetClient {
-    pub(crate) async fn execute(
+    pub(crate) async fn execute<'a>(
         &self,
-        request: FeasibilityRequest,
-    ) -> anyhow::Result<FeasibilityRequest> {
-        match self {
+        request: &'a mut FeasibilityRequest,
+    ) -> anyhow::Result<&'a mut FeasibilityRequest> {
+        let now = Instant::now();
+        let r = match self {
             TargetClient::Cql(cql) => cql.execute(request).boxed().await,
             TargetClient::Flare(flare) => flare.execute(request).boxed().await,
-        }
+        }?;
+        r.result_duration = Some(now.elapsed().as_secs());
+        Ok(r)
     }
 }
 

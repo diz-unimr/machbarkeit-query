@@ -18,11 +18,11 @@ impl FlareClient {
             client: Client::builder().build()?,
         })
     }
-    pub(crate) async fn execute(
+    pub(crate) async fn execute<'a>(
         &self,
-        request: FeasibilityRequest,
-    ) -> Result<FeasibilityRequest, Error> {
-        info!("Sending request id={} to {}", &request.id, &self.base_url);
+        request: &'a mut FeasibilityRequest,
+    ) -> Result<&'a mut FeasibilityRequest, Error> {
+        info!("Sending request id={} to {}", request.id, self.base_url);
         let payload = serde_json::to_string(&request.query)?;
         let response = self
             .client

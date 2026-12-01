@@ -12,7 +12,7 @@ use tokio::sync::broadcast;
 use tokio::sync::broadcast::{Receiver, Sender};
 use tokio_tungstenite::tungstenite::handshake::server::Request;
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
-use tokio_tungstenite::{connect_async, MaybeTlsStream, WebSocketStream};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
 pub async fn connect(ws_request: Request, client: TargetClient) -> anyhow::Result<()> {
     let (ws_stream, _) = connect_async(ws_request.clone()).await?;
@@ -86,9 +86,9 @@ async fn handle_request(
     // parse request
     let request = serde_json::from_str::<FeasibilityRequest>(&msg);
     match request {
-        Ok(r) => {
+        Ok(mut r) => {
             // execute request
-            match client.execute(r.clone()).await {
+            match client.execute(&mut r).await {
                 Ok(result) => {
                     // send back to websocket
                     info!(
@@ -108,7 +108,7 @@ async fn handle_request(
                     );
                     info!("[Returning] error result({}): {e}", r.id);
 
-                    sender.send(r)?;
+                    sender.send(r.clone())?;
                 }
             }
         }
@@ -122,9 +122,9 @@ async fn handle_request(
 
 #[cfg(test)]
 mod tests {
+    use crate::client::TargetClient;
     use crate::client::cql::CqlClient;
     use crate::client::flare::FlareClient;
-    use crate::client::TargetClient;
     use crate::config::{Feasibility, FhirServer};
     use crate::model::FeasibilityRequest;
     use crate::model::QueryState::Pending;
