@@ -1,8 +1,8 @@
 use crate::client::HttpEndpoint;
 use crate::config::{Feasibility, FhirServer};
 use crate::model::{FeasibilityRequest, QueryState};
-use anyhow::{anyhow, Error};
-use base64::{engine::general_purpose, Engine as _};
+use anyhow::{Error, anyhow};
+use base64::{Engine as _, engine::general_purpose};
 use http::header::CONTENT_TYPE;
 use http::{Method, StatusCode};
 use log::{debug, info};
@@ -189,10 +189,10 @@ impl CqlClient {
         response.bytes().await.map_err(Error::from)
     }
 
-    pub(crate) async fn execute(
+    pub(crate) async fn execute<'a>(
         &self,
-        request: FeasibilityRequest,
-    ) -> Result<FeasibilityRequest, Error> {
+        request: &'a mut FeasibilityRequest,
+    ) -> Result<&'a mut FeasibilityRequest, Error> {
         info!(
             "Translate request id={} to {}",
             request.id, self.translate.base_url
@@ -323,10 +323,10 @@ impl CqlClient {
     }
 }
 
-fn set_result(
-    request: FeasibilityRequest,
+fn set_result<'a>(
+    request: &'a mut FeasibilityRequest,
     report: &MeasureReport,
-) -> anyhow::Result<FeasibilityRequest> {
+) -> anyhow::Result<&'a mut FeasibilityRequest> {
     let status = match report.status.as_str() {
         "complete" => StatusCode::OK,
         _ => StatusCode::INTERNAL_SERVER_ERROR,
@@ -358,7 +358,7 @@ mod tests {
 
     #[test]
     fn test_set_result() {
-        let request = FeasibilityRequest {
+        let mut request = FeasibilityRequest {
             id: Uuid::new_v4(),
             status: Pending,
             query: Value::Null,
@@ -393,8 +393,8 @@ mod tests {
             }],
         };
 
-        let actual = set_result(request, &report).unwrap();
+        let actual = set_result(&mut request, &report).unwrap();
 
-        assert_eq!(actual, expected);
+        assert_eq!(*actual, expected);
     }
 }
