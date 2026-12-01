@@ -1,6 +1,6 @@
 services:
-
   translate:
+    restart: unless-stopped
     image: ghcr.io/diz-unimr/translate:1.2.1
     environment:
       cql.ontology.pkg.version: 4.1.0
@@ -10,6 +10,7 @@ services:
       - "8081:8080"
 
   fhir-server:
+    restart: unless-stopped
     image: samply/blaze:1.10.1
     environment:
       BASE_URL: "http://localhost:8080"
