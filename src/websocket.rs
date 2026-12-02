@@ -5,7 +5,7 @@ use anyhow::anyhow;
 use futures_util::stream::SplitStream;
 use futures_util::{SinkExt, StreamExt};
 use http::StatusCode;
-use log::{error, info, trace};
+use log::{debug, error, info, trace};
 use std::sync::Arc;
 use tokio::net::TcpStream;
 use tokio::sync::broadcast;
@@ -87,6 +87,7 @@ async fn handle_request(
     let request = serde_json::from_str::<FeasibilityRequest>(&msg);
     match request {
         Ok(mut r) => {
+            debug!("Request received: {r:?}");
             // execute request
             match client.execute(&mut r).await {
                 Ok(result) => {
@@ -129,10 +130,10 @@ mod tests {
     use crate::model::FeasibilityRequest;
     use crate::model::QueryState::Pending;
     use crate::websocket::connect;
-    use chrono::Utc;
     use futures_util::SinkExt;
     use httpmock::Method::{GET, POST};
     use httpmock::MockServer;
+    use jiff::Timestamp;
     use serde_json::Value;
     use std::net::SocketAddr;
     use tokio::net::TcpListener;
@@ -168,7 +169,7 @@ mod tests {
             id: Uuid::new_v4(),
             status: Pending,
             query: Value::Null,
-            date: Utc::now(),
+            date: Timestamp::now(),
             result_duration: None,
             result_code: None,
             result_body: None,
@@ -233,7 +234,7 @@ mod tests {
             id: Uuid::new_v4(),
             status: Pending,
             query: Value::Null,
-            date: Utc::now(),
+            date: Timestamp::now(),
             result_duration: None,
             result_code: None,
             result_body: None,
