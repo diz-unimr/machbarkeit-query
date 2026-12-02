@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use tokio_tungstenite::tungstenite::Message;
 use uuid::Uuid;
@@ -22,7 +22,7 @@ impl From<QueryState> for String {
 #[derive(Deserialize, Serialize, Debug, PartialEq, Clone)]
 pub(crate) struct FeasibilityRequest {
     pub(crate) id: Uuid,
-    pub(crate) date: DateTime<Utc>,
+    pub(crate) date: Timestamp,
     pub(crate) query: serde_json::Value,
     pub(crate) status: QueryState,
     #[serde(skip_serializing_if = "Option::is_none")]

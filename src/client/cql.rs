@@ -355,7 +355,7 @@ fn set_result<'a>(
 mod tests {
     use super::*;
     use crate::model::QueryState::{Completed, Pending};
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     #[test]
     fn test_set_result() {
@@ -363,7 +363,7 @@ mod tests {
             id: Uuid::new_v4(),
             status: Pending,
             query: Value::Null,
-            date: Utc::now(),
+            date: Timestamp::now(),
             result_duration: None,
             result_code: None,
             result_body: None,
