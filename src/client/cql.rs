@@ -12,6 +12,7 @@ use serde_json::Value;
 use tokio_tungstenite::tungstenite::Bytes;
 use uuid::Uuid;
 
+#[derive(Clone)]
 pub(crate) struct CqlClient {
     translate: HttpEndpoint,
     fhir_server: HttpEndpoint,

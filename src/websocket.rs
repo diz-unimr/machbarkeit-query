@@ -5,7 +5,7 @@ use anyhow::anyhow;
 use futures_util::stream::SplitStream;
 use futures_util::{SinkExt, StreamExt};
 use http::StatusCode;
-use log::{debug, error, info, trace};
+use log::{error, info, trace};
 use std::sync::Arc;
 use tokio::net::TcpStream;
 use tokio::sync::broadcast;
@@ -14,7 +14,7 @@ use tokio_tungstenite::tungstenite::handshake::server::Request;
 use tokio_tungstenite::tungstenite::{Message, Utf8Bytes};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
-pub async fn connect(ws_request: Request, client: TargetClient) -> anyhow::Result<()> {
+pub async fn connect(ws_request: &Request, client: TargetClient) -> anyhow::Result<()> {
     let (ws_stream, _) = connect_async(ws_request.clone()).await?;
     info!("WebSocket client connected to {}", ws_request.uri());
 
@@ -43,7 +43,7 @@ pub async fn connect(ws_request: Request, client: TargetClient) -> anyhow::Resul
     // read incoming messages
     info!("Reading messages from {}", ws_request.uri());
 
-    tokio::spawn(ws_read(stream, sender, client)).await?;
+    ws_read(stream, sender, client).await;
 
     Ok(())
 }
@@ -65,7 +65,7 @@ async fn ws_read(
                     }
                 }
                 Ok(Message::Close(_)) => {
-                    debug!("Closing WebSocket connection");
+                    info!("Closing WebSocket connection");
                 }
                 Ok(_) => error!("Unexpected message type"),
                 Err(e) => {
@@ -177,7 +177,7 @@ mod tests {
         let url = format!("ws://{addr}");
 
         // connect websocket
-        connect(url.into_client_request().unwrap(), client)
+        connect(&url.into_client_request().unwrap(), client)
             .await
             .unwrap();
 
@@ -276,7 +276,7 @@ mod tests {
         let url = format!("ws://{addr}");
 
         // connect websocket
-        connect(url.into_client_request().unwrap(), client)
+        connect(&url.into_client_request().unwrap(), client)
             .await
             .unwrap();
 
