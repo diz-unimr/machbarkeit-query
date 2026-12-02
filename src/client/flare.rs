@@ -5,6 +5,7 @@ use http::header::CONTENT_TYPE;
 use log::info;
 use reqwest::Client;
 
+#[derive(Clone)]
 pub(crate) struct FlareClient {
     base_url: String,
     client: Client,

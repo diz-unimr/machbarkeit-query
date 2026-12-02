@@ -5,13 +5,16 @@ mod model;
 mod websocket;
 
 use crate::auth::{TokenService, TokenServiceConfig};
+use crate::client::TargetClient;
 use crate::client::cql::CqlClient;
 use crate::client::flare::FlareClient;
-use crate::client::TargetClient;
 use crate::config::AppConfig;
 use anyhow::anyhow;
 pub use futures_util::StreamExt;
-use reqwest::header::{HeaderValue, AUTHORIZATION};
+use log::error;
+use reqwest::header::{AUTHORIZATION, HeaderValue};
+use std::time::Duration;
+use tokio::time::sleep;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tracing_subscriber::EnvFilter;
 
@@ -80,6 +83,10 @@ async fn main() -> Result<(), anyhow::Error> {
         v => Err(anyhow::anyhow!("Unknown query service: {v}")),
     }?;
 
-    // connect to websocket
-    websocket::connect(request, client).await
+    loop {
+        // connect to websocket
+        let _ = websocket::connect(&request, client.clone()).await;
+        error!("Websocket connection failed. Retrying in 10 seconds...");
+        sleep(Duration::from_secs(10)).await;
+    }
 }

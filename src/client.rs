@@ -9,6 +9,7 @@ use futures_util::FutureExt;
 use std::time::Instant;
 
 #[allow(clippy::large_enum_variant)]
+#[derive(Clone)]
 pub(crate) enum TargetClient {
     Cql(CqlClient),
     Flare(FlareClient),
@@ -29,6 +30,7 @@ impl TargetClient {
     }
 }
 
+#[derive(Clone)]
 struct HttpEndpoint {
     base_url: String,
     auth: Option<Auth>,
