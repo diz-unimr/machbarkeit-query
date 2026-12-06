@@ -30,7 +30,7 @@ pub(crate) struct FeasibilityRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) result_body: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub(crate) result_duration: Option<u64>,
+    pub(crate) result_duration: Option<i64>,
 }
 
 impl FeasibilityRequest {

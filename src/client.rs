@@ -25,7 +25,8 @@ impl TargetClient {
             TargetClient::Cql(cql) => cql.execute(request).boxed().await,
             TargetClient::Flare(flare) => flare.execute(request).boxed().await,
         }?;
-        r.result_duration = Some(now.elapsed().as_secs());
+        // will be capped at ~292 billion years
+        r.result_duration = Some(i64::try_from(now.elapsed().as_secs()).unwrap_or(i64::MAX));
         Ok(r)
     }
 }
