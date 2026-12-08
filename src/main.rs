@@ -36,9 +36,6 @@ async fn main() -> Result<(), anyhow::Error> {
         .install_default()
         .map_err(|_| anyhow!("Failed to install default rustls crypto provider"))?;
 
-    // http client
-    // let client = Client::builder().build()?;
-
     // auth token service
     let token_service = match &config.broker.auth.and_then(|a| a.client_credentials) {
         None => None,

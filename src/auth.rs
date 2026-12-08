@@ -1,9 +1,9 @@
 use log::error;
-use oauth2::basic::{BasicClient, BasicTokenResponse};
 use oauth2::AuthType::RequestBody;
+use oauth2::basic::{BasicClient, BasicTokenResponse};
 use oauth2::{
-    reqwest, AccessToken, ClientId, ClientSecret, HttpClientError, RequestTokenError, Scope,
-    TokenResponse, TokenUrl,
+    AccessToken, ClientId, ClientSecret, HttpClientError, RequestTokenError, Scope, TokenResponse,
+    TokenUrl, reqwest,
 };
 use std::error::Error;
 use std::fmt::Debug;
@@ -83,7 +83,7 @@ impl TokenService {
 
         let result = client
             .exchange_client_credentials()
-            .add_scope(Scope::new("profile".to_string()))
+            .add_scope(Scope::new("openid".to_string()))
             .request_async(&http_client)
             .await;
 
